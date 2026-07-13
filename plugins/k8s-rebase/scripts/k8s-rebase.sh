@@ -193,8 +193,10 @@ if [[ "$OLD_MINOR" == "$K8S_MINOR" ]]; then
       ver=$(grep "$pkg" "$gm" 2>/dev/null | grep -v "=>" | head -1 | awk '{print $2}')
       if [[ -n "$ver" ]]; then
         minor=$(echo "$ver" | grep -oE 'v0\.[0-9]+' | sed 's/v0\.//')
-        [[ -n "$minor" && "$minor" != "$K8S_MINOR" ]] && { stale_count=$((stale_count + 1)); info "  Stale: $gm (k8s 1.${minor})"; }
-        break
+        if [[ -n "$minor" && "$minor" != "$K8S_MINOR" ]]; then
+          stale_count=$((stale_count + 1)); info "  Stale: $gm ($pkg at k8s 1.${minor})"
+          break
+        fi
       fi
     done
   done < <(find . -name "go.mod" -not -path "*/vendor/*" -exec grep -l "k8s.io/" {} \; 2>/dev/null)

@@ -517,6 +517,7 @@ Gate files:
 - `maintainer-review.md` (judge)
 - `ci-prediction.md` (judge)
 - `build-vet-recheck.md` (count)
+- `skill-improvement.md` (judge)
 - `logical-consistency.md` (judge)
 - `ci-readiness.md` (judge)
 - `gomod-diff-analysis.md` (judge)
@@ -581,8 +582,9 @@ before generating the PR command. OpenShift merge bots require
 one, use `REPLACE-WITH-JIRA-KEY:` as the title prefix so the
 placeholder is impossible to overlook.
 
-**5b. Generate `gh pr create` command.** Do NOT run it. Present
-the complete command for the user to review, edit, and execute.
+**5b. Generate `gh pr create` command.** Do NOT execute this
+command yourself. Present the complete command for the user to
+review, edit, and run when ready.
 
 Build the PR body from `git log` and repo state. Use this structure:
 
