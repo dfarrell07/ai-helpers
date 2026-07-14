@@ -1,6 +1,6 @@
 ---
 name: k8s-rebase
-description: Rebase a Go project to a new Kubernetes version by bumping all k8s.io/* dependencies, running codegen, updating version references, and fixing build breakage with antagonistic review.
+description: Rebase a Go project to a new Kubernetes version by bumping all k8s.io/* dependencies, running codegen, updating version references, fixing build breakage with antagonistic review, and presenting a gh pr create command.
 argument-hint: "<version> (e.g., 1.36.0)"
 user-invocable: true
 allowed-tools: Bash, Read, Agent
@@ -12,7 +12,9 @@ Automates the k8s dependency rebase for Go projects that consume
 `k8s.io/*` packages. The automated rebase script handles
 mechanical work (dep bumps, codegen, version refs). The agent
 handles compilation errors, autofix patterns, lint, testing,
-and review.
+and review. **The rebase is NOT finished until you present a
+`gh pr create` command to the user in Step 5.** Steps 1-4
+are preparation. Step 5 is the deliverable.
 
 **Arguments:** $ARGUMENTS
 
@@ -567,7 +569,9 @@ fi
 APPROVE means proceed. REJECT means investigate the stated reason.
 
 Once all Step 4 checks pass (4a lint clean, 4b gates report zero
-issues, 4c review approves), proceed to Step 5.
+issues, 4c review approves), you MUST proceed to Step 5 and
+present a `gh pr create` command. Do NOT stop here — the rebase
+is incomplete without the PR command.
 
 ### Step 5: PR and cleanup
 
@@ -587,40 +591,23 @@ one, use `REPLACE-WITH-JIRA-KEY:` as the title prefix so the
 placeholder is impossible to overlook.
 
 **5b. Generate `gh pr create` command.** Do NOT execute this
-command yourself. Present the complete command for the user to
-review, edit, and run when ready.
+command yourself. Print the complete, ready-to-paste command
+for the user.
 
-Build the PR body from `git log` and repo state. Use this structure:
+Run `git log --oneline $BASE..HEAD` to get the commit list.
+Write a PR body that includes:
+- One-line summary: k8s version, Go version
+- What changed: list the fix categories from the commit subjects
+- Commit table: paste the git log output, note which are mechanical
+- Verification: what passed locally (build, vet, lint, tests)
+- Footer: "All commits carry `Assisted-by: Claude Code` trailers."
 
-```
-Bump k8s dependencies to {K8S_VER}, Go {GO_VER}.
+Output the complete `gh pr create --title "..." --body "..."` command
+using a heredoc for the body. If any data is unavailable, use what
+you have — a PR command with partial data is better than no command.
 
-## Dependency changes
-{MODULE_COUNT} k8s.io modules bumped to {K8S_VER}.
-Notable non-k8s bumps: {NOTABLE_BUMPS or "none"}.
-
-## Code changes
-{BULLET_LIST of fix categories from git log, e.g.:
-- Eventf format string fixes (7 files)
-- x/exp -> stdlib migration (8 files)
-- golangci-lint v2.5.0 -> v2.12.2}
-
-## Commits
-| Hash | Subject | Type |
-|------|---------|------|
-{ROWS from git log --oneline $BASE..HEAD, classified as mechanical/fix}
-
-{MECH_COUNT} mechanical, {FIX_COUNT} fix. Reviewers: focus on fix commits.
-
-## Verification
-Local: build pass, vet pass, lint pass, unit tests {RESULT}.
-CI: pending (push to trigger).
-
-All commits carry `Assisted-by: Claude Code` trailers.
-```
-
-Adapt the title and body to the project's convention (check
-CONTRIBUTING.md). If the PR already exists, suggest `gh pr edit`.
+Adapt the title to the project's convention (check CONTRIBUTING.md).
+If the PR already exists, suggest `gh pr edit`.
 
 **5c. Suggest CI monitoring and clean up:**
 
