@@ -68,8 +68,9 @@ on every force-push. Use plain text in commit messages; put
 PR/issue links in the PR body instead.
 
 **Replace directive tracking:** If a `replace` directive is
-added for a temporary fork, file or link a Jira ticket tracking
-its removal so the epic cannot close with the hack in place.
+added for a temporary fork, add a go.mod comment noting that
+a tracking ticket is needed for its removal (e.g.,
+`// TODO: remove replace when upstream merges — track via Jira`).
 
 ---
 
@@ -564,6 +565,9 @@ fi
 ```
 
 APPROVE means proceed. REJECT means investigate the stated reason.
+
+Once all Step 4 checks pass (4a lint clean, 4b gates report zero
+issues, 4c review approves), proceed to Step 5.
 
 ### Step 5: PR and cleanup
 
