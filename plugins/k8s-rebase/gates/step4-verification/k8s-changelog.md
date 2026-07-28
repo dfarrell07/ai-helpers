@@ -3,9 +3,9 @@ Determine K8S_MINOR from go.mod:
 
 Read the Kubernetes changelog for the target minor version.
 Try the tag-based URL first (more reliable), fall back to master:
-  curl -sL "https://raw.githubusercontent.com/kubernetes/kubernetes/refs/tags/v1.${K8S_MINOR}.0/CHANGELOG/CHANGELOG-1.${K8S_MINOR}.md"
+  curl -sfL "https://raw.githubusercontent.com/kubernetes/kubernetes/refs/tags/v1.${K8S_MINOR}.0/CHANGELOG/CHANGELOG-1.${K8S_MINOR}.md"
 If that returns 404:
-  curl -sL "https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.${K8S_MINOR}.md"
+  curl -sfL "https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.${K8S_MINOR}.md"
 
 If the changelog is too large, focus on these sections only:
 - "Urgent Upgrade Notes"
@@ -24,7 +24,7 @@ Report per entry:
   [section] summary: ADDRESSED / N/A / NOT ADDRESSED
 
 Also fetch the client-go Go API changelog:
-  curl -sL "https://raw.githubusercontent.com/kubernetes/client-go/master/CHANGELOG.md"
+  curl -sfL "https://raw.githubusercontent.com/kubernetes/client-go/master/CHANGELOG.md"
 
 Ignore entries below the "Changes for Kubernetes <= ..." cutoff
 line — those are from older releases. For each remaining entry:

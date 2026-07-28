@@ -66,7 +66,7 @@ rebase so the rebase is cleanly bisectable.
 | `scripts/k8s-rebase-review.sh` | Antagonistic review via `claude -p` |
 | `scripts/k8s-rebase-review-prompt.md` | Review agent prompt template |
 | `scripts/k8s-rebase-test-harness.sh` | Test harness for launching and monitoring skill runs |
-| `gates/step{1,2,3,4}-*/*.md` | Subagent verification prompts (30 files) |
+| `gates/step{1,2,3,4}-*/*.md` | Subagent verification prompts (33 files) |
 | `docs/k8s-rebase-patterns.md` | Breakage patterns for k8s rebases |
 
 ## Tested against
