@@ -884,11 +884,16 @@ Differences that are NOT regressions (vote PASS or ABSTAIN, not FAIL):
 - Style choices (import ordering, variable naming, comment wording)
 - Dependency version drift (newer x/ deps, different go.sum hashes)
 - Extra fixes the result made that the known-good didn't
-- Different but equally valid approaches to the same problem
+- Fixes in known-good that the result lacks, IF the result still
+  compiles and passes vet without them (scope differences, not bugs)
+- Different but equally valid API migration paths (e.g., AddToScheme
+  vs Install — both work if the vendored package exports both)
 - OWNERS/reviewers file differences
 - go.mod replace directives for forks vs upstream
-A difference is a REGRESSION only if the result branch introduced a NEW problem.
-Pre-existing issues (on base/main before rebase) that the known-good cleaned up are EQUIVALENT."
+A difference is a REGRESSION only if it would cause a build failure,
+test failure, or runtime behavioral change (wrong types, broken wire
+format, dropped functionality). Pre-existing issues on the base
+branch are EQUIVALENT, not regressions."
   if [[ "$hunks" -lt 5 ]]; then
     info "Small diff — single classifier"
     local out
