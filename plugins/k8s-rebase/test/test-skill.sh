@@ -96,12 +96,7 @@ for s in data:
         sid = s.get('id') or full_sid[:8]
         started = s.get('startedAt', 0)
         elapsed = max(0, int((now - started) / 60000)) if started else 0
-        if st == 'done' and pid and int(pid) > 0 and elapsed < idle_max:
-            try:
-                os.kill(int(pid), 0)
-                st = 'idle'
-            except (ProcessLookupError, ValueError): pass
-            except PermissionError: st = 'idle'
+        # done is done — don't remap to idle even if PID lingers
         print(f'{cwd}\t{st}\t{elapsed}\t{pid}\t{sid}\t{full_sid}')
     except (TypeError, ValueError): pass
 PYEOF
@@ -127,7 +122,6 @@ session_for_repo() {
     [[ "$cwd" == *"/${short}/"* || "$cwd" == *"/${short}" ]] || continue
     [[ "$state" == "done" ]] && continue
     [[ -z "$pid" || "$pid" == "0" ]] && continue
-    [[ "$state" == "idle" && "${elapsed:-0}" -gt "$IDLE_TIMEOUT_MIN" ]] && continue
     if [[ "$cwd" == *"/.claude/worktrees/"* && ! -d "$cwd" ]]; then
       continue
     fi
