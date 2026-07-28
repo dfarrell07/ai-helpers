@@ -495,17 +495,8 @@ cmd_test() {
   local _done_key="${specs[*]}"
   _done_key="${_done_key//[:\/\ ]/_}_$_repo_key"
   [[ -f "$_state_dir/done/$_done_key" ]] && rm -f "$_state_dir/done/$_done_key"
-  local _prev_running=""
-  [[ -f "$_state_dir/running/$_repo_key" ]] && _prev_running=$(cat "$_state_dir/running/$_repo_key")
-  printf '%s\t%s\n' "${specs[*]}" "$(date +%s)" > "$_state_dir/running/$_repo_key"
-
   # Launch via session run (subshell to scope PLUGIN_DIR to the mutated copy)
   if ! (PLUGIN_DIR="$mutated" cmd_run "$version" "$repo" ${from_commit:+--from-commit "$from_commit"}); then
-    if [[ -n "$_prev_running" ]]; then
-      echo "$_prev_running" > "$_state_dir/running/$_repo_key"
-    else
-      rm -f "$_state_dir/running/$_repo_key"
-    fi
     # Recover repo from temp branch and settings override if from_commit was used
     if [[ -n "$from_commit" && -d "$repo" ]]; then
       local _db; _db=$(git -C "$repo" symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||')
