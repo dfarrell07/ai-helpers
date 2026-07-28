@@ -20,11 +20,12 @@ focus on CI-specific gaps that only matter at ship time:
    `skopeo inspect --no-creds docker://docker.io/kindest/node:v<version> 2>/dev/null`
    If the tag doesn't exist yet, note as a warning (not a FAIL).
 
-VERDICT criteria: FAIL if any stale hardcoded k8s version is
-found in CI configs that would cause CI failures. WARN (report
-but do not fail) for KIND image not yet published. PASS if all
-CI configs reference the correct target version. SKIP if the
-repo has no CI configuration files.
+VERDICT criteria: FAIL if a CI config uses a different k8s MINOR
+version (e.g., v1.35.x when targeting 1.36). PASS if configs use
+the correct minor version, even if the patch differs because the
+KIND image isn't published yet (note as INFO in details, not FAIL).
+SKIP if the repo has no CI configuration files. Never use WARN —
+only PASS, FAIL, or SKIP.
 
 Rules: you are read-only — do not edit repo files. Your sole
 permitted write is your gate report file under .rebase-tmp/gates/.

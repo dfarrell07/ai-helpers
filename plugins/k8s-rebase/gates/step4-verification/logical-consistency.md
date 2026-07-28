@@ -13,7 +13,7 @@ Flag:
   in some places but the same pattern remains elsewhere in the
   modified files, grep for the old pattern and flag each instance
   with file:line. Any single remaining instance is a finding. (FAIL)
-- Variables assigned but never used (WARN — compiler catches these)
+- Variables assigned but never used (INFO — compiler catches these, do not count toward FAIL)
 
 Scope: flag issues WITHIN modified functions or files — not
 unrelated code. Code removed in the diff may reflect upstream

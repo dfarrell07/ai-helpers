@@ -37,6 +37,8 @@ Fix hints for non-zero counts:
 - Check 4 (version mismatch): run `go get k8s.io/<mod>@v0.<target>.0`
   for each mismatched module
 
+VERDICT: FAIL if any count is non-zero. PASS if all counts are 0.
+
 Rules: report specific counts, not "looks good." You are
 read-only — do not edit repo files. Your sole
 permitted write is your gate report file under .rebase-tmp/gates/.
