@@ -12,7 +12,6 @@ RESULTS_DIR="${RESULTS_DIR:-$(cd "$PLUGIN_DIR/../.." 2>/dev/null && pwd || echo 
 PERMISSION_MODE="${PERMISSION_MODE:-bypassPermissions}"
 CONFIG_FILE="${CONFIG_FILE:-$SCRIPT_DIR/config.yaml}"
 MAX_CONCURRENT="${MAX_CONCURRENT:-3}"
-IDLE_TIMEOUT_MIN=120
 
 # ── Utilities ──────────────────────────────────────────────────────────
 
@@ -80,7 +79,6 @@ try:
     data = json.load(sys.stdin)
     if not isinstance(data, list): sys.exit(0)
 except (json.JSONDecodeError, ValueError): sys.exit(0)
-idle_max = int(sys.argv[1]) if len(sys.argv) > 1 else 120
 now = time.time() * 1000
 for s in data:
     try:
@@ -107,7 +105,7 @@ build_session_cache() {
   _SESSION_CACHE_OK=false
   command -v claude &>/dev/null || { _SESSION_CACHE_BUILT=true; return 0; }
   _SESSION_CACHE=$(timeout -k 1 10 claude agents --json 2>/dev/null \
-    | timeout -k 1 5 python3 -c "$_SESSION_PARSER" "$IDLE_TIMEOUT_MIN" 2>/dev/null || true)
+    | timeout -k 1 5 python3 -c "$_SESSION_PARSER" 2>/dev/null || true)
   [[ -n "$_SESSION_CACHE" ]] && _SESSION_CACHE_OK=true
   _SESSION_CACHE_BUILT=true
 }
