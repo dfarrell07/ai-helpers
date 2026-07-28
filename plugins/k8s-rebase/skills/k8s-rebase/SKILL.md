@@ -60,14 +60,19 @@ fails on the base branch), note it in the commit message but
 do not skip it.
 
 **Scope discipline:** Every change must be directly required by
-the Kubernetes version bump. The test: does the build or tests
-fail without this change? If yes, it is in scope. If no, leave
-it. Do not refactor, reorganize, consolidate, or add features.
-Do not add struct tags (like omitempty), merge functions, rename
-interfaces, or restructure packages unless the new k8s version
-breaks the existing code. If a deprecated API has a 1:1
-replacement, use it. If it requires architectural changes, note
-it as out-of-scope and move on.
+the Kubernetes version bump. The test: does build, vet, or lint
+(at the new lint version) fail without this change? If the file
+compiles, passes vet, and passes lint without your change, do
+not touch it — even if you see deprecations, style issues, or
+improvement opportunities. Do not refactor, reorganize,
+consolidate, or add features. Do not add struct tags (like
+omitempty), merge functions, rename interfaces, or restructure
+packages. If a deprecated API has a 1:1 replacement and the
+compiler/linter flags it, use the replacement. If it requires
+architectural changes, note it as out-of-scope and move on.
+When fixing a gate finding, fix ONLY the cited issue at the
+cited location — do not fix other issues you notice in the
+same file.
 
 **Commit format:** Body lines must not exceed 72 characters. The
 `Assisted-by` and `Signed-off-by` trailers must each appear
@@ -321,13 +326,6 @@ this commit. For each struct conversion, read the FULL struct
 definition in vendor and list ALL fields. Compare against the
 conversion code. Report any fields present in the struct but
 missing from the conversion."
-
-**Proactive deprecated-API cleanup:** After build+vet pass,
-check for deprecated-but-compiling patterns before gates run:
-1. Major-version imports: `find . -name go.mod -not -path '*/vendor/*' -not -path '*/.claude/*' -exec grep -n '/v[0-9]' {} \; 2>/dev/null | sed 's|.*/||' | sort -u` — for each versioned module, grep source for the unversioned import path
-2. If `staticcheck` is available: `staticcheck -checks SA1019 ./...`
-3. Non-standard deprecation: `grep -rn '// DEPRECATED' vendor/ --include='*.go' -l | head -10` — check if non-vendor code uses those symbols
-Fix any findings before proceeding to gates.
 
 **Gate:** Find the gate prompt directory, read each file listed
 below with `cat`, and launch one subagent per file with the

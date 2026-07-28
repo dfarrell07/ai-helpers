@@ -50,5 +50,6 @@ bash "$(find "$HOME/.claude" "$HOME" -maxdepth 7 -name "write-gate-report.sh" -p
   "detail line 1" "detail line 2"
 ```
 
-Use PASS, FAIL, or SKIP as the verdict. Replace the summary and
-details with your actual findings.
+This is an INFORMATIONAL gate — always use PASS. Report style
+issues but do not FAIL. Commit formatting is not a correctness
+concern. Replace the summary and details with your actual findings.

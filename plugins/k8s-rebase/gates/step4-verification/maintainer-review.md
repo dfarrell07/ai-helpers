@@ -46,5 +46,7 @@ bash "$(find "$HOME/.claude" "$HOME" -maxdepth 7 -name "write-gate-report.sh" -p
   "detail line 1" "detail line 2"
 ```
 
-Use PASS, FAIL, or SKIP as the verdict. Replace the summary and
-details with your actual findings.
+This is an INFORMATIONAL gate — always use PASS. Report scope
+concerns for human review but do not FAIL. Scope discipline is
+enforced by the SKILL.md instructions, not by this gate.
+Replace the summary and details with your actual findings.

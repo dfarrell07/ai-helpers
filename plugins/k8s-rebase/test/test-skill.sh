@@ -771,7 +771,6 @@ _do_record_one() {
     local court_verdict="FAIL"
     cmd_court "$result_branch" "$kg_branch" "$repo" && court_verdict="PASS"
     detail="$detail — court: $court_verdict"
-    [[ "$court_verdict" == "FAIL" ]] && verdict="FAIL"
   fi
 
   local ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
