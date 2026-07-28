@@ -1121,6 +1121,7 @@ cmd_results() {
     local all_pass=true
     for repo in "${DEFAULT_REPOS[@]}"; do
       local short=$(repo_short "$repo")
+      local _rk=$(echo "$short" | tr '/' '_')
       local latest_line=$(awk -F'\t' -v r="$short" '$3==r && ($2~/^all/ || $2=="none")' "$tsv" | tail -1)
       if [[ -n "$latest_line" ]]; then
         local ts=$(echo "$latest_line" | cut -f1 | sed 's/T/ /;s/Z//')
