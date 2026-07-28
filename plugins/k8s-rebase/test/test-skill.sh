@@ -531,10 +531,17 @@ else: os.remove(p)
   if [[ -z "${_SKIP_CONCURRENCY_CHECK:-}" ]]; then
     info "Waiting for $(repo_short "$repo") to complete..."
     trap 'info "Interrupted — session still running in background"; exit 130' INT TERM
+    local _cache_fails=0
     while [[ -f "$_state_dir/running/$_repo_key" ]]; do
       sleep 60
       _SESSION_CACHE_BUILT=false
       auto_record
+      if ! $_SESSION_CACHE_OK; then
+        _cache_fails=$((_cache_fails + 1))
+        [[ "$_cache_fails" -ge 5 ]] && { warn "Session cache failed 5 times — clearing running file"; rm -f "$_state_dir/running/$_repo_key"; break; }
+      else
+        _cache_fails=0
+      fi
     done
     trap - INT TERM
     cmd_results "$(repo_short "$repo")"
@@ -626,10 +633,17 @@ for s in json.load(sys.stdin):
 
   # Phase 2: wait for all sessions, record results, launch remaining repos
   trap 'info "Interrupted — sessions still running in background"; exit 130' INT TERM
+  local _cache_fails=0
   while [[ -n "$(ls -A "$state_dir/running" 2>/dev/null)" ]]; do
     sleep 60
     _SESSION_CACHE_BUILT=false
     auto_record
+    if ! $_SESSION_CACHE_OK; then
+      _cache_fails=$((_cache_fails + 1))
+      [[ "$_cache_fails" -ge 5 ]] && { warn "Session cache failed 5 times — clearing stale running files"; rm -f "$state_dir/running"/*; break; }
+    else
+      _cache_fails=0
+    fi
     # Re-count active and launch newly-eligible repos into freed slots
     active=0
     for repo in "${sorted_repos[@]}"; do
