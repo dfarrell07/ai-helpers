@@ -271,7 +271,7 @@ json.dump(d, open(p, 'w'), indent=2)
     echo "$session_id" > "$RESULTS_DIR/.session_id_$_rk" 2>/dev/null
     launched=$((launched + 1))
   done
-  [[ "$launched" -gt 0 ]] && info "Monitor: make results" || { warn "No sessions launched"; return 1; }
+  [[ "$launched" -gt 0 ]] || { warn "No sessions launched"; return 1; }
 }
 
 cmd_stop() {
@@ -533,7 +533,18 @@ else: os.remove(p)
   local _sid=$(cat "$RESULTS_DIR/.session_id_$_repo_key" 2>/dev/null)
   [[ -n "$_sid" ]] && printf '%s\t%s\t%s\n' "${specs[*]}" "$(date +%s)" "$_sid" > "$_state_dir/running/$_repo_key"
   rm -f "$RESULTS_DIR/.session_id_$_repo_key" 2>/dev/null
-  info "When done: make results"
+  # Wait for completion when called standalone (not from cmd_test_all)
+  if [[ -z "${_SKIP_CONCURRENCY_CHECK:-}" ]]; then
+    info "Waiting for $(repo_short "$repo") to complete..."
+    trap 'info "Interrupted — session still running in background"; exit 130' INT TERM
+    while [[ -f "$_state_dir/running/$_repo_key" ]]; do
+      sleep 60
+      _SESSION_CACHE_BUILT=false
+      auto_record
+    done
+    trap - INT TERM
+    cmd_results "$(repo_short "$repo")"
+  fi
 }
 
 cmd_test_all() {
@@ -617,7 +628,49 @@ for s in json.load(sys.stdin):
     fi
     _SKIP_CONCURRENCY_CHECK=1 cmd_test "$spec" "$repo" --version "$version" "${_fc_args[@]}" && launched=$((launched + 1))
   done
-  info "Launched: $launched ($active already active) | Monitor: make results"
+  info "Launched: $launched ($active already active)"
+
+  # Phase 2: wait for all sessions, record results, launch remaining repos
+  trap 'info "Interrupted — sessions still running in background"; exit 130' INT TERM
+  while [[ -n "$(ls -A "$state_dir/running" 2>/dev/null)" ]]; do
+    sleep 60
+    _SESSION_CACHE_BUILT=false
+    auto_record
+    # Re-count active and launch newly-eligible repos into freed slots
+    active=0
+    for repo in "${sorted_repos[@]}"; do
+      [[ -d "$repo" ]] || continue
+      local _rk=$(repo_short "$repo" | tr '/' '_')
+      [[ -f "$state_dir/running/$_rk" ]] && active=$((active + 1))
+    done
+    for repo in "${sorted_repos[@]}"; do
+      [[ -d "$repo" ]] || continue
+      local _rk=$(repo_short "$repo" | tr '/' '_')
+      [[ -f "$state_dir/running/$_rk" ]] && continue
+      local _done_key="${spec//[:\/\ ]/_}_$_rk"
+      [[ -f "$state_dir/done/$_done_key" ]] && continue
+      local _fc_file="$state_dir/from_commit_$_rk"
+      local _fc_args=()
+      [[ -f "$_fc_file" ]] && _fc_args=(--from-commit "$(cat "$_fc_file")")
+      if [[ ${#_fc_args[@]} -eq 0 ]]; then
+        local _def_br=$(git -C "$repo" symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||')
+        : "${_def_br:=main}"
+        git -C "$repo" rev-parse --verify "origin/$_def_br" &>/dev/null || _def_br="master"
+        local _cur_ver=$(git -C "$repo" show "origin/${_def_br}:go.mod" 2>/dev/null | grep 'k8s.io/api ' | grep -oE 'v[0-9.]+' | head -1)
+        if [[ -z "$_cur_ver" ]]; then
+          _cur_ver=$(git -C "$repo" ls-tree -r --name-only "origin/${_def_br}" 2>/dev/null \
+            | grep '/go.mod$' | head -1 \
+            | xargs -I{} git -C "$repo" show "origin/${_def_br}:{}" 2>/dev/null \
+            | grep 'k8s.io/api ' | grep -oE 'v[0-9.]+' | head -1)
+        fi
+        [[ "$_cur_ver" == "v0.${version#*.}" || "$_cur_ver" == "v$version" ]] && continue
+      fi
+      [[ "$active" -ge "$MAX_CONCURRENT" ]] && break
+      _SKIP_CONCURRENCY_CHECK=1 cmd_test "$spec" "$repo" --version "$version" "${_fc_args[@]}" && { active=$((active + 1)); info "Launched $(repo_short "$repo") (slot freed)"; }
+    done
+  done
+  trap - INT TERM
+  cmd_results
 }
 
 # ── Recording ──────────────────────────────────────────────────────────
