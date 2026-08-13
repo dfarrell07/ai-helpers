@@ -760,6 +760,7 @@ cmd_test() {
   # Remove old done file so auto_record can re-record this test
   local _done_key=$(_done_key "$version" "${specs[*]}" "$_repo_key")
   [[ -f "$_state_dir/done/$_done_key" ]] && rm -f "$_state_dir/done/$_done_key"
+  rm -f "$_state_dir/court/${version}_${_repo_key}"
   # Launch via session run (subshell to scope PLUGIN_DIR to the mutated copy)
   mkdir -p "$mutated/test/.matrix-state"
   if ! (PLUGIN_DIR="$mutated" cmd_run "$version" "$repo" ${from_commit:+--from-commit "$from_commit"}); then
@@ -1012,6 +1013,7 @@ _do_record_one() {
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$ts" "$_rec_version" "$spec" "$short" "$verdict" "$detail" >> "$state_dir/results.tsv"
   touch "$state_dir/done/$done_key"
   rm -f "$state_dir/running/${_rec_version}_${repo_key}"
+  rm -f "$state_dir/court/${_rec_version}_${repo_key}"
   printf '%-20s %-42s %-8s %s' "$spec" "$short" "$verdict" "$detail"
 }
 
